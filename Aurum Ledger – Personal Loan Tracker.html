@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aurum Ledger – Personal Loan Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0a08;--bg2:#141210;--card:#1a1713;--line:#3a3120;--gold:#d4af37;--gold2:#f1d77a;--dim:#a8904a;--red:#c9694a;--green:#9fb86a;color-scheme:dark;
+--serif:'Cormorant Garamond',Georgia,serif;--sans:'Inter',system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#1d1810 0%,var(--bg) 60%) fixed;color:var(--gold);font:15px/1.5 var(--sans)}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:18px}
+h1{font:600 clamp(30px,6vw,46px)/1 var(--serif);margin:0;color:var(--gold2);letter-spacing:.5px}
+header p{margin:6px 0 0;color:var(--dim)}
+button,input,select{font:inherit;color:var(--gold);}
+.btn{background:linear-gradient(180deg,#e2c25a,#b8921f);color:#14100a;border:0;border-radius:8px;padding:10px 18px;font-weight:600;cursor:pointer}
+.btn:hover{filter:brightness(1.1)}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--gold);border-radius:8px;padding:7px 12px;cursor:pointer}
+.ghost:hover{border-color:var(--gold)}
+.ghost.danger{color:var(--red)}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.hero{margin:26px 0 12px;padding:26px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,#221c11,#14110c);display:grid;gap:18px;grid-template-columns:1.3fr 1fr;align-items:center}
+.hero .lbl{color:var(--dim)}
+.hero .big{font:600 clamp(38px,7vw,64px)/1.05 var(--serif);color:var(--gold2)}
+.bar{height:8px;border-radius:99px;background:#2a2417;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#9c7a14,#f1d77a);border-radius:99px;transition:width .5s}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0 26px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat .lbl{color:var(--dim);font-size:13px}
+.stat .val{font:600 28px/1.2 var(--serif);margin-top:4px;color:var(--gold2)}
+.stat small{color:var(--dim)}
+h2{font:600 26px var(--serif);margin:0 0 12px;color:var(--gold2)}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tab{background:none;border:1px solid var(--line);border-radius:99px;padding:6px 16px;cursor:pointer}
+.tab[aria-pressed=true]{background:var(--gold);color:#14100a;border-color:var(--gold)}
+.loans{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.loan{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.loan.closed{opacity:.6}
+.loan h3{margin:0;font:600 22px var(--serif);color:var(--gold2)}
+.row{display:flex;justify-content:space-between;gap:10px}
+.dim{color:var(--dim);font-size:13px}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--dim)}
+.tag.warn{color:var(--red);border-color:var(--red)}
+.tag.ok{color:var(--green);border-color:var(--green)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.ledger{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-top:30px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px}
+th,td{padding:11px 16px;text-align:left;border-bottom:1px solid #2a2417}
+th{color:var(--dim);font-weight:500;font-size:13px}
+td.num,th.num{text-align:right}
+.cr{color:var(--green)}.db{color:var(--red)}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:40px;text-align:center;color:var(--dim)}
+dialog{background:var(--bg2);color:var(--gold);border:1px solid var(--gold);border-radius:16px;padding:24px;width:min(460px,94vw)}
+dialog::backdrop{background:rgba(0,0,0,.75)}
+label{display:block;font-size:13px;color:var(--dim);margin-bottom:12px}
+input,select{width:100%;margin-top:4px;background:#0e0c09;border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+input:focus,select:focus{border-color:var(--gold)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.prev{background:#0e0c09;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-bottom:14px;display:flex;justify-content:space-between}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--gold);color:#14100a;padding:10px 18px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s}
+.toast.on{opacity:1}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.g2{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Aurum Ledger</h1><p>Every loan, every instalment, in one place.</p></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="sample">Load sample loans</button><button class="btn" id="add">Add loan</button></div>
+</header>
+
+<section class="hero" aria-label="Outstanding">
+  <div><div class="lbl">Total outstanding</div><div class="big" id="outstanding">₹0</div><div class="dim" id="outSub"></div></div>
+  <div><div class="row dim"><span>Repaid so far</span><span id="pct">0%</span></div><div class="bar" style="margin-top:8px"><i id="pbar" style="width:0"></i></div><div class="dim" style="margin-top:10px" id="nextDue"></div></div>
+</section>
+
+<section class="stats" id="stats"></section>
+
+<h2>Your loans</h2>
+<div class="tabs" id="tabs">
+  <button class="tab" data-f="active" aria-pressed="true">Active</button>
+  <button class="tab" data-f="closed" aria-pressed="false">Closed</button>
+  <button class="tab" data-f="all" aria-pressed="false">All</button>
+</div>
+<div class="loans" id="loans"></div>
+
+<div class="ledger">
+  <div style="padding:16px 16px 0"><h2>Transactions</h2></div>
+  <table><thead><tr><th>Date</th><th>Loan</th><th>Type</th><th class="num">Amount</th></tr></thead><tbody id="tx"></tbody></table>
+</div>
+</div>
+
+<dialog id="dlg">
+  <h2 id="dtitle">Add a loan</h2>
+  <div id="form">
+    <label>Loan name<input id="f_name" placeholder="e.g. Home loan" maxlength="40"></label>
+    <div class="g2">
+      <label>Lender<input id="f_lender" placeholder="e.g. HDFC Bank" maxlength="40"></label>
+      <label>Type<select id="f_type"><option>Home</option><option>Car</option><option>Personal</option><option>Education</option><option>Business</option><option>Other</option></select></label>
+    </div>
+    <div class="g2">
+      <label>Amount received (₹)<input id="f_p" type="number" min="1" inputmode="decimal"></label>
+      <label>Interest rate (% a year)<input id="f_r" type="number" min="0" step="0.01" inputmode="decimal"></label>
+    </div>
+    <div class="g2">
+      <label>Tenure (months)<input id="f_n" type="number" min="1" max="600" inputmode="numeric"></label>
+      <label>Loan start date<input id="f_d" type="date"></label>
+    </div>
+    <div class="prev"><span class="dim">Monthly EMI</span><strong id="f_emi">₹0</strong></div>
+    <div class="row"><button class="ghost" id="cancel">Cancel</button><button class="btn" id="save">Save loan</button></div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const KEY='aurum-loans-v1';
+let loans=[],filter='active';
+try{loans=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){loans=[]}
+const $=id=>document.getElementById(id);
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(loans))}catch(e){}};
+const fmt=d=>new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+function calcEmi(p,rate,n){const r=rate/1200;if(!p||!n)return 0;if(r===0)return p/n;const k=Math.pow(1+r,n);return p*r*k/(k-1)}
+function balance(l){const r=l.rate/1200,k=l.paid.length;if(k>=l.months)return 0;if(r===0)return l.principal-l.emi*k;const g=Math.pow(1+r,k);return Math.max(0,l.principal*g-l.emi*(g-1)/r)}
+function dueDate(l){const d=new Date(l.start);d.setMonth(d.getMonth()+l.paid.length+1);return d}
+const done=l=>l.paid.length>=l.months;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
+
+function render(){
+  const active=loans.filter(l=>!done(l));
+  const totalEmi=active.reduce((s,l)=>s+l.emi,0);
+  const credited=loans.reduce((s,l)=>s+l.principal,0);
+  const debited=loans.reduce((s,l)=>s+l.paid.length*l.emi,0);
+  const outstanding=active.reduce((s,l)=>s+balance(l),0);
+  const remEmis=active.reduce((s,l)=>s+l.months-l.paid.length,0);
+  const pct=credited?Math.min(100,(credited-loans.reduce((s,l)=>s+balance(l),0))/credited*100):0;
+  $('outstanding').textContent=inr(outstanding);
+  $('outSub').textContent=active.length?`Across ${active.length} active ${active.length>1?'loans':'loan'}`:'You’re debt-free';
+  $('pct').textContent=pct.toFixed(1)+'%';$('pbar').style.width=pct+'%';
+  const nd=active.map(l=>({l,d:dueDate(l)})).sort((a,b)=>a.d-b.d)[0];
+  $('nextDue').textContent=nd?`Next EMI: ${esc(nd.l.name)} · ${inr(nd.l.emi)} on ${fmt(nd.d)}`:'No EMIs due';
+  $('stats').innerHTML=[
+    ['Total EMIs a month',inr(totalEmi),'Sum of all active loans'],
+    ['Debts remaining',active.length,`of ${loans.length} total · ${remEmis} EMIs left`],
+    ['Total debited',inr(debited),'EMIs paid so far'],
+    ['Total credited',inr(credited),'Loan amounts received']
+  ].map(s=>`<div class="stat"><div class="lbl">${s[0]}</div><div class="val">${s[1]}</div><small>${s[2]}</small></div>`).join('');
+
+  const list=loans.filter(l=>filter==='all'||(filter==='active'?!done(l):done(l)));
+  $('loans').innerHTML=list.length?list.map(l=>{
+    const p=l.paid.length/l.months*100,dd=dueDate(l),over=!done(l)&&dd<new Date().setHours(0,0,0,0);
+    return `<article class="loan ${done(l)?'closed':''}">
+      <div class="row"><div><h3>${esc(l.name)}</h3><div class="dim">${esc(l.lender||'—')} · ${esc(l.type)} · ${l.rate}%</div></div>
+      <span class="tag ${done(l)?'ok':over?'warn':''}">${done(l)?'Closed':over?'Overdue':'Due '+fmt(dd)}</span></div>
+      <div class="row"><div><div class="dim">EMI</div><strong>${inr(l.emi)}</strong></div><div style="text-align:right"><div class="dim">Balance</div><strong>${inr(balance(l))}</strong></div></div>
+      <div><div class="bar"><i style="width:${p}%"></i></div><div class="row dim" style="margin-top:6px"><span>${l.paid.length} of ${l.months} paid</span><span>${l.months-l.paid.length} left</span></div></div>
+      <div class="acts">${done(l)?'':`<button class="btn" data-pay="${l.id}">Pay EMI</button>`}${l.paid.length?`<button class="ghost" data-undo="${l.id}">Undo last</button>`:''}<button class="ghost danger" data-del="${l.id}">Delete</button></div>
+    </article>`}).join(''):`<div class="empty" style="grid-column:1/-1">${loans.length?'Nothing in this view.':'No loans yet. Add your first loan or load sample loans to see how it works.'}</div>`;
+
+  const tx=[];loans.forEach(l=>{tx.push({d:l.start,n:l.name,t:'Credited',a:l.principal});l.paid.forEach(d=>tx.push({d,n:l.name,t:'Debited',a:l.emi}))});
+  tx.sort((a,b)=>new Date(b.d)-new Date(a.d));
+  $('tx').innerHTML=tx.length?tx.slice(0,60).map(x=>`<tr><td>${fmt(x.d)}</td><td>${esc(x.n)}</td><td class="${x.t==='Credited'?'cr':'db'}">${x.t}</td><td class="num ${x.t==='Credited'?'cr':'db'}">${x.t==='Credited'?'+':'−'}${inr(x.a)}</td></tr>`).join(''):'<tr><td colspan="4" class="dim">Transactions appear here once you add a loan.</td></tr>';
+}
+
+$('loans').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const l=loans.find(x=>x.id===(b.dataset.pay||b.dataset.undo||b.dataset.del));if(!l)return;
+  if(b.dataset.pay){l.paid.push(new Date().toISOString().slice(0,10));toast(done(l)?'Loan fully repaid 🎉':'EMI recorded')}
+  else if(b.dataset.undo){l.paid.pop();toast('Last EMI removed')}
+  else if(confirm(`Delete “${l.name}” and its history?`)){loans=loans.filter(x=>x!==l);toast('Loan deleted')}
+  save();render();
+});
+$('tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;filter=t.dataset.f;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-pressed',x===t));render()});
+
+const dlg=$('dlg');
+const upd=()=>{$('f_emi').textContent=inr(calcEmi(+$('f_p').value,+$('f_r').value,+$('f_n').value))};
+['f_p','f_r','f_n'].forEach(i=>$(i).addEventListener('input',upd));
+$('add').onclick=()=>{['f_name','f_lender','f_p','f_r','f_n'].forEach(i=>$(i).value='');$('f_d').value=new Date().toISOString().slice(0,10);upd();dlg.showModal();$('f_name').focus()};
+$('cancel').onclick=()=>dlg.close();
+$('save').onclick=()=>{
+  const p=+$('f_p').value,r=+$('f_r').value,n=Math.round(+$('f_n').value),name=$('f_name').value.trim();
+  if(!name||!(p>0)||!(n>0)||r<0||$('f_r').value===''||!$('f_d').value){toast('Fill in name, amount, rate, tenure and date');return}
+  loans.push({id:'l'+Date.now(),name,lender:$('f_lender').value.trim(),type:$('f_type').value,principal:p,rate:r,months:n,start:$('f_d').value,emi:calcEmi(p,r,n),paid:[]});
+  save();dlg.close();render();toast('Loan added');
+};
+$('sample').onclick=()=>{
+  const mk=(name,lender,type,p,r,n,mAgo)=>{const s=new Date();s.setMonth(s.getMonth()-mAgo);const emi=calcEmi(p,r,n);const paid=[];for(let i=1;i<=Math.max(0,mAgo-1);i++){const d=new Date(s);d.setMonth(d.getMonth()+i);paid.push(d.toISOString().slice(0,10))}
+    return{id:'s'+name,name,lender,type,principal:p,rate:r,months:n,start:s.toISOString().slice(0,10),emi,paid}};
+  loans=loans.filter(l=>!l.id.startsWith('s')).concat([mk('Home loan','HDFC Bank','Home',4500000,8.5,240,18),mk('Car loan','ICICI Bank','Car',850000,9.2,60,14),mk('Personal loan','Axis Bank','Personal',300000,12.5,36,6),mk('Laptop loan','Bajaj Finserv','Other',90000,0,12,13)]);
+  save();render();toast('Sample loans loaded');
+};
+render();
+</script>
+</body>
+</html>
